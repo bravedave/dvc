@@ -109,6 +109,21 @@
                   form.find('input[name="tfa"]')
                     .prop('required', true)
                     .focus();
+                } else if ('fallback-required' == d.tfa) {
+
+                  form.find('input[name="tfa"]').parent().removeClass('d-none');
+
+                  form.find('input[name="tfa"]')
+                    .prop('required', true)
+                    .focus();
+
+                  const message = form.find('.js-fallback-2fa-message');
+                  if (!message.length) {
+
+                    form.find('.modal-body').append(
+                      '<div class="alert alert-info js-fallback-2fa-message">Check your email for your six-digit login code.</div>'
+                    );
+                  }
                 } else {
 
                   modal.modal('hide');
