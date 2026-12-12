@@ -63,7 +63,8 @@ class user {
 
   public static function getByUID() {
 
-    $uc = $_COOKIE['_bwui'] ?? md5(sprintf('%s:%s', \userAgent::os(), (string)time()));
+    // $uc = $_COOKIE['_bwui'] ?? md5(sprintf('%s:%s', \userAgent::os(), (string)time()));
+    $uc = $_COOKIE['_bwui'] ?? bin2hex(random_bytes(16));
     return (new bwui)->getByUID($uc);
   }
 
