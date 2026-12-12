@@ -16,30 +16,28 @@ Required API parity rules when `postHandler()` actions change.
 ### [Storage and Caching](STORAGE-AND-CACHING.md)
 Framework storage boundaries, backend selection, cache identity, shared Redis health, invalidation, and deployment validation.
 
-## Prompt Library
-
-### [Delta Implement Change](prompts/delta-implement-change.prompt.md)
-Use to implement a prepared delta plan into code.
-
-### [Delta Action Tasks](prompts/delta-action-tasks.prompt.md)
-Use to execute structured delta task blocks embedded in code.
-
-### [Implement Simple CRUD](prompts/implement-simple-crud.prompt.md)
-Use to scaffold or extend a standard CRUD module using DVC patterns.
-
-### [Implement Rich Workspace](prompts/implement-rich-workspace.prompt.md)
-Use to build workbench-style modules with richer record workflows.
-
-### [Implement Authorisation](prompts/implement-authorisation.prompt.md)
-Use to add or adjust authorization and permission workflows.
-
 ## Skills
 
 ### [Triage](skills/triage/SKILL.md)
-Convert issue plaintext to BDD markdown, enrich Developer Notes with implementation intent, and emit a confidence gate for delta planning.
+Convert issue plaintext to BDD markdown, enrich text-only Developer Notes, emit a confidence gate for delta planning, and regenerate issue summaries only in explicit summary mode.
 
 ### [Issue to Delta](skills/issue-to-delta/SKILL.md)
 Create and iteratively refine `delta.<issue-id>.md` files from issue input.
+
+### [Delta Implement Change](skills/delta-implement-change/SKILL.md)
+Implement an approved delta, validate the changed slice, and close out the delta plan.
+
+### [Delta Action Tasks](skills/delta-action-tasks/SKILL.md)
+Execute structured delta task blocks embedded in application source.
+
+### [Implement Simple CRUD](skills/implement-simple-crud/SKILL.md)
+Scaffold or extend a standard CRUD module using DVC patterns.
+
+### [Implement Rich Workspace](skills/implement-rich-workspace/SKILL.md)
+Build workbench-style modules with richer record workflows.
+
+### [Implement Authorisation](skills/implement-authorisation/SKILL.md)
+Add or adjust authorization and permission workflows.
 
 ### [Convert Plaintext to Markdown](skills/convert-plaintext-to-md/SKILL.md)
 Convert plain text documents to markdown using a consistent structure.

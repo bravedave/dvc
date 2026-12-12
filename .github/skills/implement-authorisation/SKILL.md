@@ -1,3 +1,8 @@
+---
+name: implement-authorisation
+description: implement-authorisation
+disable-model-invocation: true
+---
 ```prompt
 # Prompt: Implement Authentication
 

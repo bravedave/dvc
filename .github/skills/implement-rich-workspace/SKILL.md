@@ -1,3 +1,8 @@
+---
+name: implement-rich-workspace
+description: implement-rich-workspace
+disable-model-invocation: true
+---
 # Prompt: Create Rich CRUD Workbench
 
 You are tasked with implementing a **Rich CRUD Workbench** following the DVC Framework standards.

@@ -1,3 +1,8 @@
+---
+name: delta-action-tasks
+description: delta-action-tasks
+disable-model-invocation: true
+---
 # Action Delta Tasks
 
 This prompt guides you through finding and implementing **delta** task comments embedded in the codebase.
@@ -248,7 +253,7 @@ Run through this checklist before considering the delta complete:
 ## Reference
 
 - **Framework patterns**: `.github/copilot-instructions.md`
-- **General feature additions**: `.github/prompts/implement-idea-module-change.prompt.md`
-- **Refactoring pattern**: `.github/prompts/refactor-controller-to-handler.prompt.md`
+- **Framework patterns**: `.github/copilot-instructions.md`
+- **Implementation workflow**: `.github/skills/delta-implement-change/SKILL.md`
 - **Simple CRUD example**: `.github/examples/todo/`
 - **Rich CRUD Workbench example**: `.github/examples/contacts/`

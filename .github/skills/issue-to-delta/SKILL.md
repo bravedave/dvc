@@ -18,7 +18,7 @@ Transform an issue file such as `.issue/16645.md` into a delta planning file nam
 - Normalized implementation scope
 - Explicit assumptions
 - Explicit open questions for the user to answer
-- A readiness checklist to decide when to execute `.github/prompts/delta-implement-change.prompt.md`
+- A readiness checklist to decide when to execute `.github/skills/delta-implement-change/SKILL.md`
 
 ## Usage
 
@@ -43,8 +43,8 @@ Optional arguments:
 
 This skill is compatible with both downstream execution prompts:
 
-- `.github/prompts/delta-implement-change.prompt.md`
-- `.github/prompts/delta-action-tasks.prompt.md`
+- `.github/skills/delta-implement-change/SKILL.md`
+- `.github/skills/delta-action-tasks/SKILL.md`
 
 ### Mode Rules
 
@@ -283,7 +283,7 @@ Bad:
 
 When shaping proposed changes, align to:
 
-- `.github/prompts/delta-implement-change.prompt.md`
+- `.github/skills/delta-implement-change/SKILL.md`
 - Route file at `src/controller/{module}.php`
 
 If new POST actions are proposed:

@@ -25,14 +25,14 @@ Use this when starting from an issue or plain requirement text.
 
 1. Run [skills/issue-to-delta/SKILL.md](skills/issue-to-delta/SKILL.md) to produce or refine a delta plan.
 2. Resolve open questions until the issue is implementation-ready.
-3. Implement using [prompts/delta-implement-change.prompt.md](prompts/delta-implement-change.prompt.md).
+3. Implement using [skills/delta-implement-change/SKILL.md](skills/delta-implement-change/SKILL.md).
 4. If actions changed, enforce API parity using [prompts/api-contract-maintenance.standard.md](prompts/api-contract-maintenance.standard.md).
 
 ### 2. Execute Embedded Delta Task Blocks
 
 Use this when code contains explicit delta task comments.
 
-1. Run [prompts/delta-action-tasks.prompt.md](prompts/delta-action-tasks.prompt.md).
+1. Run [skills/delta-action-tasks/SKILL.md](skills/delta-action-tasks/SKILL.md).
 2. Implement all tasks in dependency order.
 3. Replace the delta block with a concise implementation note.
 4. Update module docs and API docs where required.
@@ -41,9 +41,9 @@ Use this when code contains explicit delta task comments.
 
 Use these targeted prompts depending on scope.
 
-- [prompts/implement-simple-crud.prompt.md](prompts/implement-simple-crud.prompt.md) for straightforward CRUD modules.
-- [prompts/implement-rich-workspace.prompt.md](prompts/implement-rich-workspace.prompt.md) for feed/workbench style modules.
-- [prompts/implement-authorisation.prompt.md](prompts/implement-authorisation.prompt.md) for auth and permission flows.
+- [skills/implement-simple-crud/SKILL.md](skills/implement-simple-crud/SKILL.md) for straightforward CRUD modules.
+- [skills/implement-rich-workspace/SKILL.md](skills/implement-rich-workspace/SKILL.md) for feed/workbench style modules.
+- [skills/implement-authorisation/SKILL.md](skills/implement-authorisation/SKILL.md) for auth and permission flows.
 
 ### 4. Generate Module Documentation
 
@@ -85,11 +85,11 @@ Source of truth: [prompts/api-contract-maintenance.standard.md](prompts/api-cont
 | Need | Use |
 |---|---|
 | Plan change from issue text | [skills/issue-to-delta/SKILL.md](skills/issue-to-delta/SKILL.md) |
-| Implement prepared delta | [prompts/delta-implement-change.prompt.md](prompts/delta-implement-change.prompt.md) |
-| Execute inline delta tasks | [prompts/delta-action-tasks.prompt.md](prompts/delta-action-tasks.prompt.md) |
-| Build simple CRUD module | [prompts/implement-simple-crud.prompt.md](prompts/implement-simple-crud.prompt.md) |
-| Build rich workspace module | [prompts/implement-rich-workspace.prompt.md](prompts/implement-rich-workspace.prompt.md) |
-| Add authorization features | [prompts/implement-authorisation.prompt.md](prompts/implement-authorisation.prompt.md) |
+| Implement prepared delta | [skills/delta-implement-change/SKILL.md](skills/delta-implement-change/SKILL.md) |
+| Execute inline delta tasks | [skills/delta-action-tasks/SKILL.md](skills/delta-action-tasks/SKILL.md) |
+| Build simple CRUD module | [skills/implement-simple-crud/SKILL.md](skills/implement-simple-crud/SKILL.md) |
+| Build rich workspace module | [skills/implement-rich-workspace/SKILL.md](skills/implement-rich-workspace/SKILL.md) |
+| Add authorization features | [skills/implement-authorisation/SKILL.md](skills/implement-authorisation/SKILL.md) |
 | Keep API docs in sync | [prompts/api-contract-maintenance.standard.md](prompts/api-contract-maintenance.standard.md) |
 | Generate module docs | [agents/create-comprehensive-AI-coding-instructions-for-model.agent.md](agents/create-comprehensive-AI-coding-instructions-for-model.agent.md) |
 | Run a test script inside the app | [scripts/aiHelper.php](scripts/aiHelper.php) |

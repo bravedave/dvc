@@ -1,3 +1,8 @@
+---
+name: implement-simple-crud
+description: implement-simple-crud
+disable-model-invocation: true
+---
 # Prompt: Create Simple CRUD Controller
 
 You are tasked with implementing a **Simple CRUD Controller** following the DVC Framework standards.

@@ -37,7 +37,7 @@ When reviewing or drafting instructions, explicitly check alignment against:
 1. `.github/copilot-instructions.md`
 2. `.github/AI-README.md`
 3. `.github/AI-CODING-INDEX.md`
-4. `.github/prompts/delta-implement-change.prompt.md`
+4. `.github/skills/delta-implement-change/SKILL.md`
 5. `.github/skills/triage/SKILL.md`
 6. `.github/prompts/api-contract-maintenance.standard.md`
 7. `README.md` in the target folder or module being documented
@@ -123,11 +123,11 @@ When operating in review mode (explicit request), provide:
 
 ### Apply Mode (Default - Writes to Files)
 - `develop delta spec for .issue/16542.md` — analyzes, validates, applies changes
-- `improve .github/prompts/delta-implement-change.prompt.md clarity and contract alignment` — edits file directly
+- `improve .github/skills/delta-implement-change/SKILL.md clarity and contract alignment` — edits file directly
 - `create new triage workflow guide at .github/workflows/triage-guide.md` — writes new markdown file
 
 ### Review Mode (Explicit - Proposes Without Writing)
-- `review .github/prompts/delta-implement-change.prompt.md for contract conflicts` — analyzes, proposes changes, does not write
+- `review .github/skills/delta-implement-change/SKILL.md for contract conflicts` — analyzes, proposes changes, does not write
 - `/agent-delta review .issue/16542.md` — review-only mode
 - `audit .github/skills/triage/SKILL.md against copilot-instructions.md` — validation only
 
