@@ -153,7 +153,11 @@ class docs extends Controller {
 
       if ($file = $this->_getView($doc)) {
 
-        if (file_exists($file)) {
+        if (self::isAllowedDocFile(
+          $file,
+          static::application()->getRootPath(),
+          $this->viewPath
+        )) {
 
           return json::ack($action)
             ->data(file_get_contents($file));
@@ -162,6 +166,31 @@ class docs extends Controller {
     }
 
     return json::nak($action);
+  }
+
+  public static function isAllowedDocFile(string $file, string $rootPath, array $viewPath): bool {
+
+    $resolved = realpath($file);
+    if (false === $resolved || !is_file($resolved)) return false;
+    if (!preg_match('/\.(php|md)$/i', $resolved)) return false;
+
+    $roots = dvcHandler::getViewPaths('docs', $rootPath, $viewPath);
+    $roots = array_merge($roots, dvcHandler::getSystemViewPaths(self::class));
+
+    foreach ($roots as $root) {
+
+      if (false === ($resolvedRoot = realpath($root))) continue;
+      $resolvedRoot = rtrim($resolvedRoot, DIRECTORY_SEPARATOR);
+
+      if (
+        $resolved === $resolvedRoot ||
+        str_starts_with($resolved, $resolvedRoot . DIRECTORY_SEPARATOR)
+      ) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   protected function postHandler() {
