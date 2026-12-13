@@ -100,10 +100,15 @@ class session {
       $_SESSION['_last_regen'] = time();
       session_regenerate_id(true);
     } elseif (time() - $_SESSION['_last_regen'] > 300) {
-      
+
       $_SESSION['_last_regen'] = time();
       session_regenerate_id(true);
     }
+  }
+
+  protected function _all() : array {
+
+    return $this->__session;
   }
 
   protected function _edit() {
@@ -135,10 +140,15 @@ class session {
     }
   }
 
+  public static function all() : array {
+
+    if (!isset(self::$instance)) self::$instance = new self;
+    return self::$instance->_all();
+  }
+
   public static function get(string $var, $default = '') {
 
     if (!isset(self::$instance)) self::$instance = new self;
-
     return self::$instance->_get($var, $default);
   }
 
