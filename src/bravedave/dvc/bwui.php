@@ -12,7 +12,7 @@ use DateTime;
 use RuntimeException;
 
 class bwui extends dao {
-  const version = 2;
+  const version = 3;
 
   protected $_db_name = 'bwui';
 
@@ -49,6 +49,7 @@ class bwui extends dao {
       $dbc->defineField('bygoogle', 'tinyint');
       $dbc->defineField('creds', 'blob');
       $dbc->defineField('auth_expires', 'bigint', null, null, 0);
+      $dbc->defineField('strong_auth_user_id', 'bigint', null, null, 0);
 
       $dbc->defineIndex('idx_bwui_key', '`key`');
 
@@ -134,6 +135,44 @@ class bwui extends dao {
     }
 
     return false;
+  }
+
+  /**
+   * Bind a BWUI credential together with its fixed expiry and optional strong
+   * authentication evidence. The caller should hold withAuthLock().
+   */
+  public function bindUserAuthentication(
+    string $uid,
+    int $userId,
+    string $username,
+    string $location,
+    string $hash,
+    int $expires,
+    int $strongAuthUserId = 0,
+    bool $create = true
+  ): bool {
+    if (!strings::isValidMd5($uid) || $userId <= 0 || $expires <= 0) {
+      throw new RuntimeException('Invalid BWUI authentication binding.');
+    }
+
+    $dto = $create
+      ? $this->getByUID($uid)
+      : $this->getByUIDExisting($uid);
+
+    if (!$dto) return false;
+
+    $strongAuthUserId = $strongAuthUserId === $userId
+      ? $userId
+      : 0;
+
+    return false !== $this->UpdateByID([
+      'user_id' => $userId,
+      'username' => $username,
+      'location' => $location,
+      'hash' => $hash,
+      'auth_expires' => $expires,
+      'strong_auth_user_id' => $strongAuthUserId
+    ], (int)$dto->id);
   }
 
   public function getAuthExpires(string $uid): ?int {

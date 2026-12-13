@@ -14,6 +14,14 @@ Applications can opt into server-side authentication expiry with `auth_expires`,
 Missing or zero expiry values are application decisions and are not accepted by
 the CMS restoration path. Restoring a credential does not renew its expiry.
 
+`strong_auth_user_id` records the user for which a successful strong login issued
+assurance on a particular BWUI credential. It defaults to zero for legacy and
+password-only rows. A positive marker is usable only when it matches both the
+BWUI `user_id` binding and the currently loaded user. `bindUserAuthentication()`
+updates the binding, expiry and assurance together. Legacy `setUser()` and
+`setUserID()` calls invalidate the marker because an independent rebind must not
+retire or create stale assurance.
+
 MariaDB applications can serialize fresh issuance, restoration and logout with
 `withAuthLock($uid, $callback)`. It uses database-scoped `GET_LOCK`/`RELEASE_LOCK`
 advisory locks keyed by the database name and a SHA-256 hash of the BWUI identifier.

@@ -113,6 +113,30 @@ class user {
     return $bwui->key;
   }
 
+  /**
+   * Issue one BWUI identifier for a fresh login. Existing browser identifiers
+   * are preserved; a missing identifier is issued once and published immediately
+   * to $_COOKIE so the same request does not generate another identifier.
+   */
+  public static function issueUid(): string {
+    if (isset($_COOKIE['_bwui'])) {
+      $uid = (string)$_COOKIE['_bwui'];
+      if (strings::isValidMd5($uid)) return $uid;
+    }
+
+    $uid = bin2hex(random_bytes(16));
+    setcookie('_bwui', $uid, [
+      'expires' => time() + (60 * 60 * 24 * config::$COOKIE_AUTHENTICATION_EXPIRES_DAYS),
+      'path' => '/',
+      'domain' => '',
+      'secure' => 1,
+      'httponly' => true,
+      'samesite' => config::$SAMESITE_POLICY
+    ]);
+    $_COOKIE['_bwui'] = $uid;
+    return $uid;
+  }
+
   public static function hasGoogleFlag(): bool {
 
     if ($uid = self::uid()) {
@@ -145,6 +169,7 @@ class user {
       $dao = new bwui;
       if ($dto = $dao->getByUID($uid)) {
 
+        $a['strong_auth_user_id'] = 0;
         $dao->UpdateByID($a, $dto->id);
       }
     }
@@ -158,7 +183,8 @@ class user {
       if ($dto = $dao->getByUID($uid)) {
 
         $dao->UpdateByID([
-          'user_id' => $id
+          'user_id' => $id,
+          'strong_auth_user_id' => 0
         ], $dto->id);
       }
     }

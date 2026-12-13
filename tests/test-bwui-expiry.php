@@ -33,6 +33,10 @@ $check = function (string $name, bool $condition) use (&$failures): void {
 $source = file_get_contents(__DIR__ . '/../src/bravedave/dvc/bwui.php');
 $check('BWUI schema includes auth_expires',
   str_contains((string)$source, "'auth_expires', 'bigint'"));
+$check('BWUI schema includes strong_auth_user_id',
+  str_contains((string)$source, "'strong_auth_user_id', 'bigint'"));
+$check('coordinated binding writes strong evidence',
+  str_contains((string)$source, "'strong_auth_user_id' => \$strongAuthUserId"));
 $check('legacy getByUID remains lookup-or-create',
   str_contains((string)$source, 'public function getByUID('));
 $check('non-creating lookup is provided',
