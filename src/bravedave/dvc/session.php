@@ -128,6 +128,19 @@ class session {
     return $default;
   }
 
+  protected function _set(string $var, $val = null): void {
+
+    $this->_edit();
+    if (is_null($val)) {
+
+      unset($_SESSION[$var], $this->__session[$var]);
+    } else {
+
+      $_SESSION[$var] = $val;
+      $this->__session[$var] = $val;
+    }
+  }
+
   protected function _close() {
 
     if (!isset(self::$instance)) self::$instance = new self;
@@ -154,14 +167,8 @@ class session {
 
   public static function set(string $var, $val = null) {
 
-    self::edit();
-    if (is_null($val)) {
-
-      if (isset($_SESSION[$var])) unset($_SESSION[$var]);
-    } else {
-
-      $_SESSION[$var] = $val;
-    }
+    if (!isset(self::$instance)) self::$instance = new self;
+    self::$instance->_set($var, $val);
   }
 
   public static function edit(): void {
