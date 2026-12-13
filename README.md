@@ -19,8 +19,9 @@ MariaDB applications can serialize fresh issuance, restoration and logout with
 advisory locks keyed by the database name and a SHA-256 hash of the BWUI identifier.
 The method requires the DVC MariaDB `db` backend and fails explicitly on SQLite or
 other unsupported database paths; it does not silently pretend coordination occurred.
-Legacy callers that do not use these opt-in methods retain existing cookie and
-lookup behavior.
+Legacy callers that do not use these opt-in methods retain existing lookup
+behavior. The `_bwui` cookie is `Secure` and `HttpOnly`: browsers send it on
+eligible requests, but JavaScript cannot read it via `document.cookie`.
 
 ## 🚀 Features
 
