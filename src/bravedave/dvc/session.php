@@ -1,11 +1,7 @@
 <?php
 /*
- * David Bray
- * BrayWorth Pty Ltd
- * e. david@brayworth.com.au
- *
- * MIT License
- *
+ * Copyright (c) 2026 David Bray
+ * Licensed under the MIT License. See LICENSE file for details.
 */
 
 namespace bravedave\dvc;
@@ -13,11 +9,12 @@ namespace bravedave\dvc;
 use config;
 
 class session {
+
   // THE only instance of the class
-  protected static $instance;
+  protected static self $instance;
   protected $__session = [];
   protected $open = false;
-  protected $domain = null;
+  protected ?string $domain = null;
 
   protected function __construct() {
 
@@ -76,15 +73,22 @@ class session {
           json_encode($sessionId, JSON_INVALID_UTF8_SUBSTITUTE)
         ));
 
-        sys::notifySupport('Invalid session ID', sprintf('check the server logs for details (%s)', Request::get()->getServerName())) ;
+        sys::notifySupport('Invalid session ID', sprintf('check the server logs for details (%s)', Request::get()->getServerName()));
       }
 
       return $previousHandler ? $previousHandler($severity, $message, $file, $line) : false;
     });
 
     try {
+
+      session_set_cookie_params([
+        'lifetime' => 0,
+        'samesite' => 'Lax'
+      ]);
+
       return session_start();
     } finally {
+
       restore_error_handler();
     }
   }
@@ -92,9 +96,11 @@ class session {
   protected function _session_regenerate(): void {
 
     if (!isset($_SESSION['_last_regen'])) {
+
       $_SESSION['_last_regen'] = time();
       session_regenerate_id(true);
     } elseif (time() - $_SESSION['_last_regen'] > 300) {
+      
       $_SESSION['_last_regen'] = time();
       session_regenerate_id(true);
     }
@@ -111,7 +117,7 @@ class session {
     }
   }
 
-  protected function _get($var, $default = '') {
+  protected function _get(string $var, $default = '') {
 
     if (isset($this->__session[$var])) return $this->__session[$var];
     return $default;
@@ -119,7 +125,7 @@ class session {
 
   protected function _close() {
 
-    if (!isset(self::$instance)) self::$instance = new session;
+    if (!isset(self::$instance)) self::$instance = new self;
 
     if ($this->open) {
 
@@ -129,14 +135,14 @@ class session {
     }
   }
 
-  public static function get($var, $default = '') {
+  public static function get(string $var, $default = '') {
 
-    if (!isset(self::$instance)) self::$instance = new session;
+    if (!isset(self::$instance)) self::$instance = new self;
 
     return self::$instance->_get($var, $default);
   }
 
-  public static function set($var, $val = null) {
+  public static function set(string $var, $val = null) {
 
     self::edit();
     if (is_null($val)) {
@@ -150,17 +156,17 @@ class session {
 
   public static function edit(): void {
 
-    if (!isset(self::$instance)) self::$instance = new session;
+    if (!isset(self::$instance)) self::$instance = new self;
     self::$instance->_edit();
   }
 
-  public static function close() : void {
+  public static function close(): void {
 
-    if (!isset(self::$instance)) self::$instance = new session;
+    if (!isset(self::$instance)) self::$instance = new self;
     self::$instance->_close();
   }
 
-  public static function destroy(string $msg = '') : void {
+  public static function destroy(string $msg = ''): void {
 
     self::close();
 
