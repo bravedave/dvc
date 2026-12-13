@@ -6,6 +6,22 @@
 
 ---
 
+## BWUI Authentication Coordination
+
+`bravedave\dvc\bwui` keeps backward-compatible `getByUID()` lookup-or-create behavior.
+Applications can opt into server-side authentication expiry with `auth_expires`,
+`getByUIDExisting()`, `setAuthExpires()`, `getAuthExpires()` and `revoke()`.
+Missing or zero expiry values are application decisions and are not accepted by
+the CMS restoration path. Restoring a credential does not renew its expiry.
+
+MariaDB applications can serialize fresh issuance, restoration and logout with
+`withAuthLock($uid, $callback)`. It uses database-scoped `GET_LOCK`/`RELEASE_LOCK`
+advisory locks keyed by the database name and a SHA-256 hash of the BWUI identifier.
+The method requires the DVC MariaDB `db` backend and fails explicitly on SQLite or
+other unsupported database paths; it does not silently pretend coordination occurred.
+Legacy callers that do not use these opt-in methods retain existing cookie and
+lookup behavior.
+
 ## 🚀 Features
 
 - **MVC Architecture** – Clean separation of concerns (Models, Views, Controllers)

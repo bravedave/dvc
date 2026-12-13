@@ -6,12 +6,13 @@
 
 namespace bravedave\dvc;
 
-use config, sys;
+use sys;
 use DateInterval;
 use DateTime;
+use RuntimeException;
 
 class bwui extends dao {
-  const version = 1.32;
+  const version = 2;
 
   protected $_db_name = 'bwui';
 
@@ -47,6 +48,7 @@ class bwui extends dao {
       $dbc->defineField('user_id', 'bigint');
       $dbc->defineField('bygoogle', 'tinyint');
       $dbc->defineField('creds', 'blob');
+      $dbc->defineField('auth_expires', 'bigint', null, null, 0);
 
       $dbc->defineIndex('idx_bwui_key', '`key`');
 
@@ -97,6 +99,95 @@ class bwui extends dao {
     }
 
     return null;
+  }
+
+  /**
+   * Lookup without creating a record. Authentication restoration must use this
+   * method so a missing or revoked credential cannot be recreated.
+   */
+  public function getByUIDExisting(string $uid, $fields = '*') {
+    if (!strings::isValidMd5($uid)) {
+      throw new Exceptions\SecurityViolationMD5;
+    }
+
+    $sql = sprintf(
+      'SELECT %s FROM %s WHERE `key` = %s',
+      $fields,
+      $this->_db_name,
+      $this->quote($uid)
+    );
+
+    if ($res = $this->Result($sql)) {
+      if ($dto = $res->dto()) return $dto;
+    }
+
+    return null;
+  }
+
+  public function setAuthExpires(string $uid, int $expires): bool {
+    if (!strings::isValidMd5($uid) || $expires < 0) {
+      throw new RuntimeException('Invalid BWUI authentication expiry.');
+    }
+
+    if ($dto = $this->getByUIDExisting($uid)) {
+      return false !== $this->UpdateByID(['auth_expires' => $expires], (int)$dto->id);
+    }
+
+    return false;
+  }
+
+  public function getAuthExpires(string $uid): ?int {
+    if ($dto = $this->getByUIDExisting($uid)) {
+      return isset($dto->auth_expires) ? (int)$dto->auth_expires : null;
+    }
+
+    return null;
+  }
+
+  public function revoke(string $uid): bool {
+    if (!strings::isValidMd5($uid)) {
+      throw new RuntimeException('Invalid BWUI identifier.');
+    }
+
+    if ($dto = $this->getByUIDExisting($uid)) {
+      return false !== $this->delete((int)$dto->id);
+    }
+
+    return true;
+  }
+
+  /**
+   * Serialize authentication coordination for MariaDB/MyISAM.
+   * This opt-in method is not available to SQLite or legacy database paths.
+   */
+  public function withAuthLock(string $uid, callable $callback): mixed {
+    if (!$uid || !strings::isValidMd5($uid)) {
+      throw new RuntimeException('Invalid BWUI identifier.');
+    }
+
+    if (!($this->db instanceof db)) {
+      throw new RuntimeException('BWUI authentication coordination requires MariaDB/MyISAM.');
+    }
+
+    $database = $this->Result('SELECT DATABASE() AS `name`')->dto();
+    if (!$database || !$database->name) {
+      throw new RuntimeException('BWUI authentication coordination could not identify the database.');
+    }
+
+    $name = 'bwui-auth:' . substr(hash('sha256', $database->name . ':' . $uid), 0, 40);
+    $acquired = $this->Result(sprintf('SELECT GET_LOCK(%s, 5) AS `acquired`', $this->quote($name)))->dto();
+    if (!$acquired || (int)$acquired->acquired !== 1) {
+      throw new RuntimeException('BWUI authentication coordination is busy.');
+    }
+
+    try {
+      return $callback($this);
+    } finally {
+      $released = $this->Result(sprintf('SELECT RELEASE_LOCK(%s) AS `released`', $this->quote($name)))->dto();
+      if (!$released || (int)$released->released !== 1) {
+        throw new RuntimeException('BWUI authentication lock release could not be verified.');
+      }
+    }
   }
 
   /** @disregard P1132 */
