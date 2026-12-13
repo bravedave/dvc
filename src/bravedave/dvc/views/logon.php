@@ -56,6 +56,7 @@
     (_ => {
       const modal = $('#<?= $_modal ?>');
       const form = $('#<?= $_form ?>');
+      let submitting = false;
 
       modal
         .on('shown.bs.modal', () => {
@@ -96,6 +97,10 @@
           });
 
           form.on('submit', function(e) {
+
+            if (submitting) return false;
+            submitting = true;
+            const submitButton = form.find('[type="submit"]').prop('disabled', true);
 
             _.fetch.post.form(_.url(), this).then(d => {
               _.growl(d);
@@ -138,6 +143,10 @@
 
               form.find('.modal-body')
                 .append('<div class="alert alert-danger">failed (2)</div>');
+            }).finally(() => {
+
+              submitting = false;
+              submitButton.prop('disabled', false);
             });
 
             return false;
