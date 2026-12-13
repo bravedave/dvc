@@ -81,11 +81,6 @@ class session {
 
     try {
 
-      session_set_cookie_params([
-        'lifetime' => 0,
-        'samesite' => 'Lax'
-      ]);
-
       return session_start();
     } finally {
 

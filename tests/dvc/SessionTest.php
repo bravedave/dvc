@@ -3,7 +3,7 @@
 use bravedave\dvc\session;
 
 class config {
-  public static $SAMESITE_POLICY = 'Lax';
+  public static $SAMESITE_POLICY = 'Strict';
   public static $SESSION_CACHE_EXPIRE = 180;
 }
 
@@ -12,6 +12,7 @@ require __DIR__ . '/../../src/bravedave/dvc/session.php';
 
 $_SERVER['SERVER_NAME'] = 'localhost';
 ini_set('session.save_path', sys_get_temp_dir());
+ini_set('session.cookie_lifetime', '600');
 session_id(bin2hex(random_bytes(16)));
 
 function check(bool $condition, string $message): void {
@@ -20,6 +21,9 @@ function check(bool $condition, string $message): void {
 
 try {
   session::set('item', 'first');
+  $cookieParams = session_get_cookie_params();
+  check($cookieParams['lifetime'] === 600, 'session start must preserve the PHP cookie lifetime');
+  check($cookieParams['samesite'] === 'Strict', 'session start must preserve the configured SameSite policy');
   check(session::get('item') === 'first', 'set must update get before close');
   check(session::all()['item'] === 'first', 'set must update all before close');
   check($_SESSION['item'] === 'first', 'set must update the PHP session');
