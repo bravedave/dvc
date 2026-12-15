@@ -175,6 +175,14 @@
 
           preScan = ('function' == typeof preScan) ? preScan : () => true;
 
+          // A -"phrase" clause excludes rows containing that literal phrase.
+          const exclusions = [];
+          const normalizeText = text => text.replace(/\s+/g, ' ').trim().toLowerCase();
+          const searchText = txt.replace(/-"([^"]+)"/g, (match, phrase) => {
+            if (normalizeText(phrase)) exclusions.push(normalizeText(phrase));
+            return ' ';
+          }).trim();
+
           // dangling (unescaped) pipes create an empty alternative that matches everything
           const trimPipes = s => s.replace(/^\|+/, '').replace(/(?<!\\)\|+$/, '');
           const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -188,14 +196,14 @@
             }
           };
 
-          const singleExp = toRegExp(f => f(trimPipes(txt)));
+          const singleExp = toRegExp(f => f(trimPipes(searchText)));
 
           /**
            * the string might look like "chris young"
            * so split on spaces and build an AND expression
            * e.g. (?=.*chris)(?=.*young)
            */
-          const parts = txt.indexOf(' ') > -1 ? txt.split(' ').filter(p => p.trim()) : [];
+          const parts = searchText.indexOf(' ') > -1 ? searchText.split(' ').filter(p => p.trim()) : [];
           const andExp = parts.length > 1 ?
             toRegExp(f => parts.map(p => `(?=.*${f(trimPipes(p))})`).join('')) :
             null;
@@ -212,15 +220,22 @@
               _tr.addClass('d-none');
             } else {
 
-              if (andExp) return _tr.toggleClass('d-none', !andExp.test(_tr.text()));
-
               const str = _tr.text();
+              const decodedStr = str.replace(/&amp;/g, '&');
+              const normalizedStr = normalizeText(decodedStr);
+              if (exclusions.some(phrase => normalizedStr.includes(phrase))) {
+
+                _tr.addClass('d-none');
+                return;
+              }
+
+              if (andExp) return _tr.toggleClass('d-none', !andExp.test(str));
+
               /**
                * if the user types an & character,
                * and the row has an encoded string ensure the text is matched
                * may need expanasion for more than just &amp;
                */
-              const decodedStr = str.replace(/&amp;/g, '&');
               _tr.toggleClass('d-none', !singleExp.test(decodedStr));
             }
           });
