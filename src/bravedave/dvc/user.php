@@ -38,6 +38,7 @@ class user {
     return $this->valid();
   }
 
+  /** @disregard P1132 */
   public function option($key, $val = null) {
     /**
      * normally give some sort of granularity
@@ -47,6 +48,7 @@ class user {
     return sys::option($key, $val);
   }
 
+  /** @disregard P1132 */
   public function restriction($key, $val = null) {
     /**
      * normally give some sort of granularity
@@ -69,6 +71,7 @@ class user {
   }
 
   public static function has_uid(): bool {
+    
     return isset($_COOKIE['_bwui']);
   }
 
@@ -85,31 +88,15 @@ class user {
 
     $bwui = self::getByUID();
 
-    if ((float)phpversion() < 7.3) {
+    setcookie('_bwui', $bwui->key, [
+      'expires' => time() + (60 * 60 * 24 * config::$COOKIE_AUTHENTICATION_EXPIRES_DAYS),
+      'path' => '/',
+      'domain' => '',
+      'secure' => 1,
+      'httponly' => true,
+      'samesite' => config::$SAMESITE_POLICY
+    ]);
 
-      setcookie(
-        '_bwui',
-        $bwui->key,
-        $expires = time() + (60 * 60 * 24 * config::$COOKIE_AUTHENTICATION_EXPIRES_DAYS),
-        $path = '/; samesite=' . config::$SAMESITE_POLICY,
-        $domain = '',
-        $secure = true,
-        $httponly = true
-      );
-    } else {
-
-      setcookie('_bwui', $bwui->key, [
-        'expires' => time() + (60 * 60 * 24 * config::$COOKIE_AUTHENTICATION_EXPIRES_DAYS),
-        'path' => '/',
-        'domain' => '',
-        'secure' => 1,
-        'httponly' => true,
-        'samesite' => config::$SAMESITE_POLICY
-      ]);
-      // 'secure' => !(Request::get()->ServerIsLocal() || Request::get()->ClientIsLocal()),
-    }
-
-    //~ $u = sprintf( '%s:%s', userAgent::os(), $bwui->key);
     return $bwui->key;
   }
 

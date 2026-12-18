@@ -23,28 +23,13 @@ class session {
     if (!is_null($this->domain)) $CookieParams['domain'] = $this->domain;
 
     $CookieParams['secure'] = !(Request::get()->ServerIsLocal() || Request::get()->ClientIsLocal());
+    $CookieParams['path'] = '/';
+    $CookieParams['samesite'] = config::$SAMESITE_POLICY;
+    $CookieParams['secure'] = 1;
 
-    if ((float)phpversion() < 7.3) {
-
-      $CookieParams['path'] = '/; samesite=' . config::$SAMESITE_POLICY;
-
-      session_set_cookie_params(
-        $CookieParams['lifetime'],
-        $CookieParams['path'],
-        $CookieParams['domain'],
-        $CookieParams['secure'],
-        $CookieParams['httponly']
-      );
-    } else {
-
-      $CookieParams['path'] = '/';
-      $CookieParams['samesite'] = config::$SAMESITE_POLICY;
-      $CookieParams['secure'] = 1;
-
-      session_set_cookie_params($CookieParams);
-    }
-
+    session_set_cookie_params($CookieParams);
     session_cache_expire(config::$SESSION_CACHE_EXPIRE);
+
     self::_session_start();
     $this->_session_regenerate();
 
@@ -101,7 +86,7 @@ class session {
     }
   }
 
-  protected function _all() : array {
+  protected function _all(): array {
 
     return $this->__session;
   }
@@ -148,7 +133,7 @@ class session {
     }
   }
 
-  public static function all() : array {
+  public static function all(): array {
 
     if (!isset(self::$instance)) self::$instance = new self;
     return self::$instance->_all();
