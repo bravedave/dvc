@@ -30,7 +30,7 @@
 
 ### Requirements
 
-- PHP 8.0 or higher
+- PHP 8.3.36+, 8.4.27+, or 8.5.12+ (within those minor versions)
 - Composer
 
 ### ↓ Installation
