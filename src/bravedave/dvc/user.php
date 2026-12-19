@@ -1,11 +1,7 @@
 <?php
 /*
- * David Bray
- * BrayWorth Pty Ltd
- * e. david@brayworth.com.au
- *
- * MIT License
- *
+ * Copyright (c) 2026 David Bray
+ * Licensed under the MIT License. See LICENSE file for details.
 */
 
 namespace bravedave\dvc;
@@ -35,7 +31,7 @@ class user {
 
   public function isadmin(): bool {
 
-    return $this->valid();
+    throw new \LogicException('The application must implement user::isadmin().');
   }
 
   /** @disregard P1132 */
@@ -71,7 +67,7 @@ class user {
   }
 
   public static function has_uid(): bool {
-    
+
     return isset($_COOKIE['_bwui']);
   }
 
