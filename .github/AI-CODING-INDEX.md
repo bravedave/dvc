@@ -16,6 +16,9 @@ Required API parity rules when `postHandler()` actions change.
 ### [Storage and Caching](STORAGE-AND-CACHING.md)
 Framework storage boundaries, backend selection, cache identity, shared Redis health, invalidation, and deployment validation.
 
+### [Authentication](AUTHENTICATION.md)
+BWUI credential lifecycle, authentication expiry, strong-authentication assurance, cookies, and MariaDB coordination.
+
 ## Skills
 
 ### [Triage](skills/triage/SKILL.md)

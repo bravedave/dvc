@@ -6,31 +6,6 @@
 
 ---
 
-## BWUI Authentication Coordination
-
-`bravedave\dvc\bwui` keeps backward-compatible `getByUID()` lookup-or-create behavior.
-Applications can opt into server-side authentication expiry with `auth_expires`,
-`getByUIDExisting()`, `setAuthExpires()`, `getAuthExpires()` and `revoke()`.
-Missing or zero expiry values are application decisions and are not accepted by
-the CMS restoration path. Restoring a credential does not renew its expiry.
-
-`strong_auth_user_id` records the user for which a successful strong login issued
-assurance on a particular BWUI credential. It defaults to zero for legacy and
-password-only rows. A positive marker is usable only when it matches both the
-BWUI `user_id` binding and the currently loaded user. `bindUserAuthentication()`
-updates the binding, expiry and assurance together. Legacy `setUser()` and
-`setUserID()` calls invalidate the marker because an independent rebind must not
-retire or create stale assurance.
-
-MariaDB applications can serialize fresh issuance, restoration and logout with
-`withAuthLock($uid, $callback)`. It uses database-scoped `GET_LOCK`/`RELEASE_LOCK`
-advisory locks keyed by the database name and a SHA-256 hash of the BWUI identifier.
-The method requires the DVC MariaDB `db` backend and fails explicitly on SQLite or
-other unsupported database paths; it does not silently pretend coordination occurred.
-Legacy callers that do not use these opt-in methods retain existing lookup
-behavior. The `_bwui` cookie is `Secure` and `HttpOnly`: browsers send it on
-eligible requests, but JavaScript cannot read it via `document.cookie`.
-
 ## 🚀 Features
 
 - **MVC Architecture** – Clean separation of concerns (Models, Views, Controllers)
@@ -46,51 +21,10 @@ eligible requests, but JavaScript cannot read it via `document.cookie`.
 - AI tooling index: [.github/AI-CODING-INDEX.md](.github/AI-CODING-INDEX.md)
 - Primary coding standard: [.github/copilot-instructions.md](.github/copilot-instructions.md)
 - API contract parity standard: [.github/prompts/api-contract-maintenance.standard.md](.github/prompts/api-contract-maintenance.standard.md)
+- Authentication coordination: [.github/AUTHENTICATION.md](.github/AUTHENTICATION.md)
+- Storage and caching: [.github/STORAGE-AND-CACHING.md](.github/STORAGE-AND-CACHING.md)
 - AI context rule: In any folder, `README.md` is authoritative for that folder and should be read before planning or making changes there.
 - Exception: In `.github/`, use `.github/AI-README.md` as the authoritative governance document.
-
----
-
-## Shared Redis Cache Health
-
-Applications can opt into a shared cache-disable semaphore by setting
-`config::$DB_CACHE_SEMAPHORE_PATH` to an existing private directory shared by
-every web and CLI cache user. The directory must be readable and writable by
-those users. Keep it outside public web roots and on a filesystem supporting
-shared `flock()` locks; a container-local directory is not sufficient.
-
-```php
-config::$DB_CACHE = 'REDIS';
-config::$DB_CACHE_REDIS_SERVER = 'redis'; // A Unix socket path is also supported.
-config::$DB_CACHE_SEMAPHORE_PATH = '/private/shared/data/';
-config::$DB_CACHE_MAX_TTL = 1200;
-config::$DB_CACHE_PROBE_INTERVAL = 5;
-```
-
-One locked JSON marker is maintained per database host/name, cache prefix, and
-Redis endpoint. Connection, read, write, invalidation, and scan failures disable
-normal cache operations across processes. Unavailable or corrupt coordination
-state fails closed. SQL remains the caller's fallback. Redis connection and read
-timeouts are one second; failed operations log state transitions without data.
-
-Recovery uses rate-limited health probes and waits a full effective maximum TTL
-after the first successful probe. The effective maximum is at least twice
-`DB_CACHE_TTL`; the default `DB_CACHE_MAX_TTL` is 1200 seconds. Renewed failure
-restarts the cooldown. Shared cache writes are capped to the effective maximum.
-Generation-qualified keys make old entries unreachable, and reads capture the
-generation so a delayed pre-outage fill cannot populate the recovered namespace.
-Call `get()` before querying SQL and filling a shared cache entry. Long-running
-callers should perform a fresh read before filling after recovery.
-
-Guarded wildcard deletion and `flush()` affect only the current identity's
-namespace; recovery never calls `flushDB()`. With the semaphore disabled, legacy
-Redis `flush()` still clears the selected Redis database. Explicit APCu support
-is unchanged and does not use this semaphore. Setting `DB_CACHE` to an empty
-string permanently bypasses caching, regardless of health recovery.
-
-Run the isolated regression harness without loading a Redis extension:
-`php -n tests/dvc/CacheTest.php`. It uses temporary files, child processes, and
-in-memory adapters, not a live Redis server or application database.
 
 ## 🛠️ Getting Started
 

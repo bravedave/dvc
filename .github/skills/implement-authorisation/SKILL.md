@@ -12,7 +12,7 @@ You are tasked with implementing **session-based authentication** in a DVC frame
 
 Before proceeding:
 1. Review `.github/copilot-instructions.md` for DVC framework patterns
-2. Review `Authentication.md` in the workspace root — this is the authoritative guide for how authentication works in this framework
+2. Review `.github/AUTHENTICATION.md` — this documents the framework-level BWUI credential coordination and expiry behavior
 3. Check root `README.md` for project-specific requirements (e.g., existing modules, naming conventions)
 
 ---
@@ -459,5 +459,5 @@ Before completing:
 
 ## Reference
 
-- `Authentication.md` (workspace root) — complete explanation of the authentication flow, call chain, and session management
+- `.github/AUTHENTICATION.md` — BWUI credential coordination, expiry, strong-authentication assurance, cookies, and MariaDB locking
 ```

@@ -16,6 +16,8 @@ Exception: in `.github/`, `AI-README.md` is the authoritative governance documen
 
 For storage, cache configuration, or invalidation changes, also read
 [Storage and Caching](STORAGE-AND-CACHING.md).
+For BWUI credential expiry or authentication-coordination changes, also read
+[Authentication](AUTHENTICATION.md).
 
 ## Core Workflows
 

@@ -133,6 +133,16 @@ does not change an application's configured backend or permanent-disable policy.
 Health transitions are logged without cached payloads. Account for increased SQL
 load while caching is bypassed.
 
+Example configuration:
+
+```php
+config::$DB_CACHE = 'REDIS';
+config::$DB_CACHE_REDIS_SERVER = 'redis'; // A Unix socket path is also supported.
+config::$DB_CACHE_SEMAPHORE_PATH = '/private/shared/data/';
+config::$DB_CACHE_MAX_TTL = 1200;
+config::$DB_CACHE_PROBE_INTERVAL = 5;
+```
+
 Source: [Cache implementation](../src/bravedave/dvc/cache.php).
 
 ## Mutation and Flush
@@ -183,4 +193,4 @@ source-level behavior, not production permissions, filesystem locking, Redis
 connectivity, or web/CLI deployment parity.
 
 Sources: [Cache regression tests](../tests/dvc/CacheTest.php),
-[Framework setup and cache configuration](../README.md#shared-redis-cache-health).
+[Framework setup and cache configuration](../src/bravedave/dvc/config.php).
