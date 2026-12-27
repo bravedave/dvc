@@ -46,7 +46,7 @@
   },
   "require-dev": {
     "ext-apcu": "*",
-    "tinymce/tinymce": "<6"
+    "tinymce/tinymce": "^8"
   },
   "autoload": {
     "files": [

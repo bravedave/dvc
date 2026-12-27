@@ -7,6 +7,29 @@
   border-color: var(--bs-border-color) !important;
 }
 
+.table-fixed {
+  table-layout: fixed;
+}
+
+.table-fixed .table-column-line-number {
+  width: 2.5em;
+}
+.table-fixed .table-column-date {
+  width: 6.9em;
+}
+.table-fixed .table-column-icon {
+  width: 3em;
+}
+.table-fixed .table-column-progress-bar {
+  width: 6em;
+}
+.table-fixed .table-column-number {
+  width: 6em;
+}
+.table-fixed .table-column-initials {
+  width: 3.5em;
+}
+
 /*!
  * Bootstrap  v5.3.9 (https://getbootstrap.com/)
  * Copyright 2011-2026 The Bootstrap Authors

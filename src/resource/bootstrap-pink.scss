@@ -19,6 +19,37 @@ $enable-gradients : true;
 	color: rgba(255, 255, 255, 0.6) !important;
 }
 
+.table-fixed {
+  table-layout: fixed;
+}
+
+.table-fixed {
+
+  .table-column-line-number {
+    width: 2.5em;
+  }
+
+  .table-column-date {
+    width: 6.9em;
+  }
+
+  .table-column-icon {
+    width: 3em;
+  }
+
+  .table-column-progress-bar {
+    width: 6em;
+  }
+
+  .table-column-number {
+    width: 6em;
+  }
+
+  .table-column-initials {
+    width: 3.5em;
+  }
+}
+
 $breadcrumb-font-size: .875em;
 $breadcrumb-margin-bottom: .25rem;
 
