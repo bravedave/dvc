@@ -4,6 +4,7 @@
  *
  * Robust CSV export using Papa Parse for RFC 4180 compliance
  * test: _brayworth_.csv.call( <a table>, 'filename.csv');
+ * Add js-no-csv to cells or their contents to exclude them from exports.
 */
 
 (_ => {
@@ -15,30 +16,44 @@
 
 		const table = $(this);
 		let data = [];
+		const exportCell = el => {
+			const cell = $(el).clone();
+			cell.find('.js-no-csv').remove();
+			return cell;
+		};
 
 		// Extract header row (handles both <th> and <td>)
-		let headerRow = table.find('thead > tr').last();
+		const headerRow = table.find('thead > tr').last();
 		if (headerRow.length > 0) {
-			let headerCells = [];
+
+			const headerCells = [];
 			headerRow.find('> th, > td').each((i, el) => {
-				let text = String($(el).text()).trim();
-				if (text === '') text = $(el).attr('title') || '';
+
+				if ($(el).hasClass('js-no-csv')) return;
+				const cell = exportCell(el);
+				let text = String(cell.text()).trim();
+				if (text === '') text = cell.attr('title') || '';
 				headerCells.push(text);
 			});
-			if (headerCells.length > 0) {
-				data.push(headerCells);
-			}
+
+			if (headerCells.length > 0) data.push(headerCells);
 		}
 
 		// Extract data rows (skip hidden rows)
 		table.find('tbody > tr:not(.d-none)').each((i, tr) => {
-			let rowCells = [];
-			$('> td', tr).each((i, el) => {
-				let value = $(el).text();
+
+			const rowCells = [];
+			$(tr).find('> td').each((i, el) => {
+
+				if ($(el).hasClass('js-no-csv')) return;
+
+				const cell = exportCell(el);
+				let value = cell.text();
 
 				// Special handling for first column: use image title if available
 				if (i === 0) {
-					let imgElement = $('img', el);
+
+					const imgElement = cell.find('img');
 					if (imgElement.length > 0) {
 						value = imgElement.first().attr('title') || value;
 					}
@@ -46,12 +61,10 @@
 
 				// Trim but preserve falsy values (0, false, null, empty string)
 				value = String(value || '').trim();
-
 				rowCells.push(value);
 			});
-			if (rowCells.length > 0) {
-				data.push(rowCells);
-			}
+
+			if (rowCells.length > 0) data.push(rowCells);
 		});
 
 		// Use Papa Parse if available, otherwise fallback to manual CSV generation
@@ -117,9 +130,9 @@
 	// Helper: Create blob and trigger download
 	const downloadBlob = (csvContent, fileName) => {
 
-		let blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-		let blobUrl = URL.createObjectURL(blob);
-		let link = document.createElement('a');
+		const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+		const blobUrl = URL.createObjectURL(blob);
+		const link = document.createElement('a');
 
 		link.setAttribute('href', blobUrl);
 		link.setAttribute('download', fileName || 'export.csv');
@@ -133,15 +146,10 @@
 
 	// Async loader for Papa Parse (lazy-loads if not present)
 	_.csv.papaparse = () => {
-		const papaURL = _.url("assets/papaparse/");
 
+		const u = _.url("assets/papaparse/");
 		return 'undefined' === typeof window.Papa ?
-			new Promise(resolve => {
-				_.get.script(papaURL)
-					.then(() => {
-						resolve(window.Papa);
-					});
-			}) :
+			new Promise(resolv => _.get.script(u).then(() => resolv(window.Papa))) :
 			Promise.resolve(window.Papa);
 	};
 
