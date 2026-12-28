@@ -15,10 +15,19 @@ structured delta change plan file for iterative clarification.
 Transform an issue file such as `.issue/16645.md` into a delta planning file named
 `delta.16645.md` in the same directory, with:
 
-- Normalized implementation scope
-- Explicit assumptions
-- Explicit open questions for the user to answer
+- Normalized implementation scope grounded in the actual repository
+- A verified map of the owning behavior path and affected files
+- Explicit assumptions and evidence-backed decisions
+- Open questions only for details repository inspection cannot resolve
 - A readiness checklist to decide when to execute `.github/skills/delta-implement-change/SKILL.md`
+
+Issue-to-delta may inspect source code, configuration, tests, routes, database definitions,
+module documentation, and framework contracts. Inspection is read-only; the only file it may
+create or modify is the single resolved delta output.
+
+Do not defer a question because source inspection is inconvenient. Trace the relevant behavior
+first. Ask the user only when the issue and repository leave a genuine product, compatibility,
+security, or scope decision unresolved.
 
 ## Usage
 
@@ -65,12 +74,27 @@ This skill is compatible with both downstream execution prompts:
 Resolve target module using this strict precedence order:
 
 1. Explicit `module={{module-path}}` argument
-2. `Developer Notes` section in the issue file with `Target Module: <path>`
-3. Existing `delta.<id>.md` recorded module context (rerun only)
-4. Inference from issue text (last resort)
+2. `Developer Decisions` section in the issue file naming a target module
+3. `Developer Notes` section in the issue file with `Target Module: <path>`
+4. Existing `delta.<id>.md` recorded module context (rerun only)
+5. Inference from issue text (last resort)
 
 When `Developer Notes` includes `Target Module`, treat it as authoritative unless the explicit
-`module=` argument is provided.
+`module=` argument or an explicit `Developer Decisions` entry overrides it.
+
+## Developer Decisions
+
+If the issue contains a `## Developer Decisions` section, read it on every first run, rerun, and
+finalize. Treat its explicit entries as higher-authority scope instructions than the issue
+narrative, Developer Notes, or source-based inference; only an explicit `module=` argument
+outranks them.
+
+- Record each supplied decision under `## Decisions`, with the date and source.
+- Apply decisions that clarify or narrow scope, even when source inspection suggests another
+  implementation; record any tension rather than silently overriding the decision.
+- Remove open questions answered by a developer decision.
+- If the section is absent, empty, or only contains a placeholder, record that no developer
+  decisions were supplied.
 
 ### Developer Notes Pattern
 
@@ -110,6 +134,33 @@ Do not skip the Always list.
 If one or more files from the Always list are missing, continue and record the missing files in
 the `## Decisions` section.
 
+## Source Inspection Standard
+
+Source inspection is required on every first run, rerun, and finalize. The issue is the
+requirement source, not proof of how the current implementation works.
+
+After reading the priority context, trace the narrowest complete behavior path relevant to the
+issue. Inspect the applicable entry point or view, route and `postHandler()` action, handler,
+DAO/DTO/schema or service, and related tests/helpers/docs. Inspect route mappings and framework
+contracts when they affect the behavior. Search beyond the target module only to verify an
+actual dependency, contract, or candidate-file impact; identify any required cross-module files
+as cross-module.
+
+Record in the delta:
+
+- The current behavior and the source path that owns it.
+- The behavior path from route or entry point through data source to user-facing result.
+- Each inspected file and what it established.
+- Missing, generated, unreadable, or contradictory context and its impact.
+- Relevant route/action names, request and response shapes, permissions, and applicable API
+  contract checks.
+- Why each proposed file must change, distinguishing it from reference-only files.
+
+Do not ask questions about classes, properties, routes, actions, selectors, queries, or response
+shapes that available source can establish. Record those findings as decisions with file
+evidence. If critical source is unavailable, state the precise blocker and keep readiness
+`NOT READY` unless an approved substitute source or decision is recorded.
+
 ## File Naming Rules
 
 Given input file name `<id>.md` in any issue directory:
@@ -130,43 +181,51 @@ If the issue filename does not start with a numeric id, create:
 ### First Run
 
 1. Read source issue file.
-2. Resolve target module using the Module Resolution rules.
-3. Read all files from `Priority Context Files (Always)` that exist.
-4. Read additional `Developer Notes` priority files when present.
-5. Constrain candidate-file discovery to the resolved module first.
-6. Only include files outside the module when a cross-module dependency is explicit.
-7. Enumerate all candidate files using the `Candidate Files Derivation Rules` below.
-8. Create `delta.<id>.md` with the required template sections.
-9. Add unresolved items under `## Open Questions` using checkbox format:
-   - `[ ] Q1: ...`
-10. Add any uncertain assumptions under `## Assumptions` using:
+2. Read `## Developer Decisions`, if present, and apply the rules above.
+3. Resolve target module using the Module Resolution rules.
+4. Read all files from `Priority Context Files (Always)` that exist.
+5. Read additional `Developer Notes` priority files when present.
+6. Trace and record the complete relevant behavior path using `Source Inspection Standard`.
+7. Constrain candidate-file discovery to the resolved module first, then follow verified dependencies.
+8. Enumerate candidate files using `Candidate Files Derivation Rules` and reconcile against source.
+9. Create `delta.<id>.md` with the required template sections.
+10. Add unresolved questions only after source inspection, using checkbox format and the
+    `Question Quality Rules` below.
+11. Add any uncertain assumptions under `## Assumptions` using:
     - `[ ] A1: ...`
-11. Keep unknown items explicit. Do not invent missing requirements.
+12. Keep unknown items explicit. Do not invent missing requirements or source behavior.
 
 ### Re-Run Behavior
 
 When `delta.<id>.md` already exists:
 
 1. Read both source issue and current delta file.
-2. Re-resolve module scope using Module Resolution rules.
-3. Re-read files from `Priority Context Files (Always)` that exist.
-4. Detect answered questions from user edits.
-5. Move answered items to `## Decisions` with date markers.
-6. Keep unanswered items in `## Open Questions`.
-7. Re-derive `## Candidate Files` using `Candidate Files Derivation Rules` and reconcile with any changes to `## Proposed Changes`.
-8. Update impacted files/actions/checklists accordingly.
-9. Preserve history sections; do not delete prior decisions.
+2. Re-read `## Developer Decisions` and apply any new entry according to the rules above.
+3. Re-resolve module scope using Module Resolution rules.
+4. Re-read files from `Priority Context Files (Always)` that exist.
+5. Re-inspect the relevant behavior path and any files required by new decisions.
+6. Detect answered questions from user edits and source evidence.
+7. Move answered items to `## Decisions` with date markers and the relevant source path when
+   established by inspection.
+8. Keep unanswered items only when neither the issue nor source inspection resolves them.
+9. Re-derive `## Candidate Files` using `Candidate Files Derivation Rules` and reconcile with
+   changes to `## Proposed Changes`.
+10. Update impacted files/actions/checklists and `## Inspected Context`.
+11. Preserve history sections; do not delete prior decisions.
 
 ### Finalize Behavior
 
 When `finalize` is provided (or equivalent language):
 
-1. Ensure all critical blockers are resolved.
-2. Mark readiness state clearly:
+1. Re-run source inspection and ensure all critical blockers are resolved or explicitly documented.
+2. Confirm every `## Developer Decisions` entry is reflected in the plan and recorded under
+   `## Decisions`.
+3. Mark readiness state clearly:
    - `Status: READY for delta-implement-change`
    - or `Status: NOT READY`
-3. If not ready, list blocking questions first.
-4. Remove stale placeholders and contradictory notes.
+4. If not ready, list blocking questions first.
+5. Remove stale placeholders and contradictory notes.
+6. Remove questions answered by source inspection; retain only genuine unresolved decisions.
 
 ## Candidate Files Derivation Rules
 
@@ -193,8 +252,8 @@ modified as a result of this delta must be listed. Derive the list by walking ea
 **Additional rules:**
 
 - If a proposed change spans multiple entities, repeat the schema/DTO/DAO rows for each entity.
-- If a cross-module dependency is explicit in the issue text, add the cross-module file(s) with a
-  `(cross-module)` note.
+- If source inspection or the issue establishes a required cross-module dependency, add the
+  cross-module file(s) with a `(cross-module)` note and explain the dependency.
 - If a file is unchanged but must be read by the implementer for reference, do NOT list it here;
   those belong in `Priority Context Files`.
 - If a required file does not yet exist, mark it `[create]`; if it exists and will be changed,
@@ -241,9 +300,19 @@ Create or update `delta.<id>.md` using this structure:
 - `<path>` [create|modify] — <reason>
 - `<path>` [create|modify] — <reason>
 
+## Inspected Context
+- Behavior path: <entry point> -> <controller/action> -> <data source> -> <view/output>
+- Developer decisions applied: <none supplied, or short list>
+- `<path>` — <what inspection established>
+- `<path>` — <what inspection established>
+- Missing or blocked context: <none, or exact file and impact>
+- Contract checks: <routes/API/README/framework checks performed>
+
 ## Open Questions
-- [ ] Q1: <question>
-- [ ] Q2: <question>
+- [ ] Q1 (area): <specific question> Options: A) <choice>; B) <choice>; C) custom.
+  Recommendation: A — <brief reason>
+- [ ] Q2 (area): <specific question> Options: A) <choice>; B) <choice>.
+  Recommendation: B — <brief reason>
 
 ## Assumptions
 - [ ] A1: <assumption pending confirmation>
@@ -259,9 +328,27 @@ Create or update `delta.<id>.md` using this structure:
 
 ## Readiness
 - Status: <READY for delta-implement-change | NOT READY>
+- Confidence: <NN%>
 - Reason:
   - <short reason>
 ```
+
+Readiness may be `READY for delta-implement-change` only when the behavior path, candidate-file
+list, and applicable framework/API contracts are recorded in `## Inspected Context`, and every
+developer decision is reflected in the plan. If critical source is unavailable, readiness stays
+`NOT READY` unless an approved substitute is documented.
+
+### Confidence Guidance
+
+Use an integer from 0 to 100:
+
+- 80-100: Module and changes are clear; blockers are minimal.
+- 60-79: Mostly clear, with one or two important uncertainties.
+- 40-59: Significant requirement or file-impact ambiguity remains.
+- 0-39: Major ambiguity or missing decisions.
+
+For `NOT READY`, confidence should generally be below 80 unless the blocker is narrowly scoped
+and explicitly stated.
 
 ## Question Quality Rules
 
@@ -270,14 +357,37 @@ Open questions must be:
 - Specific and answerable in one response
 - Focused on missing implementation detail
 - Tagged by area where useful, e.g. `(DB)`, `(UI)`, `(API)`, `(Email)`
+- When multiple plausible approaches remain, offer concrete choices, no more than four main
+  options, a recommendation, and a brief reason.
+- Include a `custom` choice when a valid answer may fall outside the listed options.
+- Do not invent choices when the answer is genuinely open-ended or repository conventions do
+  not support a preference; ask directly for the missing detail.
+- Verify by source inspection that the question cannot already be answered.
 
 Good:
 
-- `[ ] Q3 (Email): Should send failure return json::nak(action, ErrorInfo) exactly as mailer returns?`
+- `[ ] Q3 (Email): Should send failure preserve the mailer error? Options: A) Return the mailer
+  error in json::nak; B) Return a generic delivery-failed message; C) custom. Recommendation:
+  A — it preserves the most useful diagnostic.`
 
 Bad:
 
 - `[ ] Q: clarify this`
+
+Questions about existing classes, properties, actions, routes, selectors, breakpoints, queries,
+or response shapes are planning failures when relevant source is available. Record inspected
+facts as decisions with the source path instead.
+
+### Interactive Clarification
+
+When asking the user to resolve an open question, use the `ask_user` structured form rather than
+a plain-text question. Prefer a single-select field with descriptive choices and a recommended
+default matching the recommendation in the delta.
+
+- Use `oneOf` for a small set of implementation choices, including `Custom` when appropriate.
+- Use `enum` for short lists of stable project values.
+- Use `boolean` only for a genuine yes/no decision.
+- Avoid generic labels such as "Option 1"; state each choice's implementation effect.
 
 ## DVC-Specific Requirements
 
