@@ -50,36 +50,47 @@ if [ -x "$(command -v sass)" ]; then
     cd scss
 
     targetDir="../../../bravedave/dvc/css/bootstrap5/"
-    sassCommand="sass --no-source-map --silence-deprecation=color-functions --silence-deprecation=global-builtin --silence-deprecation=import --silence-deprecation=if-function"
+    sassVersion="$(sass --version 2>/dev/null)"
+    sassMajor="${sassVersion%%.*}"
+
+    if [ "$sassMajor" = "1" ]; then
+      sassCommand=(sass --no-source-map --silence-deprecation=color-functions --silence-deprecation=global-builtin --silence-deprecation=import)
+    elif [ -x "$(command -v npx)" ]; then
+      echo "sass $sassVersion is incompatible with Bootstrap 5; using sass 1.93.2"
+      sassCommand=(npx --yes sass@1.93.2 --no-source-map --silence-deprecation=color-functions --silence-deprecation=global-builtin --silence-deprecation=import)
+    else
+      printf "${RED}- Bootstrap 5 requires Dart Sass 1.x; Sass 2.x is incompatible -${NC}\n"
+      exit 1
+    fi
 
     cp ../../bootstrap-print.scss .
 
     cat ../../bootstrap-custom.scss >bootstrap-custom.scss
     echo "" >>bootstrap-custom.scss;
     echo "@import \"./bootstrap-print\";" >>bootstrap-custom.scss;
-    $sassCommand bootstrap-custom.scss $targetDir/bootstrap.css
-    $sassCommand --style=compressed bootstrap-custom.scss $targetDir/bootstrap.min.css
+    "${sassCommand[@]}" bootstrap-custom.scss $targetDir/bootstrap.css
+    "${sassCommand[@]}" --style=compressed bootstrap-custom.scss $targetDir/bootstrap.min.css
     echo "$me : wrote bootstrap.min.css"
 
     cat ../../bootstrap-pink.scss >bootstrap-pink.scss
     echo "" >>bootstrap-pink.scss;
     echo "@import \"./bootstrap-print\";" >>bootstrap-pink.scss;
-    $sassCommand bootstrap-pink.scss $targetDir/bootstrap-pink.css
-    $sassCommand --style=compressed bootstrap-pink.scss $targetDir/bootstrap-pink.min.css
+    "${sassCommand[@]}" bootstrap-pink.scss $targetDir/bootstrap-pink.css
+    "${sassCommand[@]}" --style=compressed bootstrap-pink.scss $targetDir/bootstrap-pink.min.css
     echo "$me : wrote bootstrap-pink.min.css"
 
     cat ../../bootstrap-blue.scss >bootstrap-blue.scss
     echo "" >>bootstrap-blue.scss;
     echo "@import \"./bootstrap-print\";" >>bootstrap-blue.scss;
-    $sassCommand bootstrap-blue.scss $targetDir/bootstrap-blue.css
-    $sassCommand --style=compressed bootstrap-blue.scss $targetDir/bootstrap-blue.min.css
+    "${sassCommand[@]}" bootstrap-blue.scss $targetDir/bootstrap-blue.css
+    "${sassCommand[@]}" --style=compressed bootstrap-blue.scss $targetDir/bootstrap-blue.min.css
     echo "$me : wrote bootstrap-blue.min.css"
 
     cat ../../bootstrap-orange.scss >bootstrap-orange.scss
     echo "" >>bootstrap-orange.scss;
     echo "@import \"./bootstrap-print\";" >>bootstrap-orange.scss;
-    $sassCommand bootstrap-orange.scss $targetDir/bootstrap-orange.css
-    $sassCommand --style=compressed bootstrap-orange.scss $targetDir/bootstrap-orange.min.css
+    "${sassCommand[@]}" bootstrap-orange.scss $targetDir/bootstrap-orange.css
+    "${sassCommand[@]}" --style=compressed bootstrap-orange.scss $targetDir/bootstrap-orange.min.css
     echo "$me : wrote bootstrap-orange.min.css"
   else
 
