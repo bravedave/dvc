@@ -553,6 +553,39 @@ if (!window._brayworth_) {
         options.toolbar = options.toolbar.replace('fontsizeselect', 'fontsize');
       }
 
+      // plugins cannot contain invalid plugin names
+      const validPlugins = [
+        'autolink',
+        'image',
+        'link',
+        'table',
+        'lists',
+        'advlist',
+        'preview',
+        'importcss',
+        'searchreplace',
+        'autosave',
+        'save',
+        'directionality',
+        'code',
+        'visualblocks',
+        'visualchars',
+        'fullscreen',
+        'media',
+        'codesample',
+        'charmap',
+        'pagebreak',
+        'nonbreaking',
+        'anchor',
+        'insertdatetime',
+        'wordcount',
+        'help',
+        'quickbars',
+        'emoticons',
+        'accordion',
+      ];
+      options.plugins = options.plugins.split(' ').filter(plugin => validPlugins.includes(plugin)).join(' ');
+
       /*
         plugins:
           ☑️ autolink
